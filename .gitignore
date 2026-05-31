@@ -1,0 +1,4 @@
+﻿node_modules/
+sessions/
+users.db
+*.db

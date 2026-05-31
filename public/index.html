@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>DirtDLC</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0010;color:#fff;font-family:'Segoe UI',sans-serif;min-height:100vh}
+
+nav{background:#110020;border-bottom:1px solid #2a0a4a;padding:0 32px;display:flex;align-items:center;height:52px;gap:20px}
+.nav-logo{font-size:18px;font-weight:900;color:#c084fc;letter-spacing:2px;text-transform:uppercase}
+.nav-links{display:flex;gap:8px;margin-left:auto}
+.nav-btn{padding:7px 16px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:600;transition:.2s}
+.nav-btn.outline{background:transparent;color:#a855f7;border:1px solid #a855f7}
+.nav-btn.outline:hover{background:#a855f722}
+.nav-btn.filled{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff}
+.nav-btn.filled:hover{opacity:.9}
+.nav-user{display:none;align-items:center;gap:10px;margin-left:auto}
+.nav-user.active{display:flex}
+.nav-username{color:#a855f7;font-weight:600;font-size:14px}
+.nav-logout{padding:6px 12px;background:transparent;border:1px solid #333;border-radius:6px;color:#aaa;cursor:pointer;font-size:12px}
+.nav-logout:hover{border-color:#a855f7;color:#a855f7}
+
+/* Home */
+.page{display:none;padding:50px 20px;min-height:calc(100vh - 52px)}
+.page.active{display:flex;flex-direction:column;align-items:center}
+.products-title{font-size:32px;font-weight:800;color:#c084fc;margin-bottom:32px;text-align:center}
+.hero-text{text-align:center;margin-bottom:16px}
+.hero-sub{color:#888;font-size:16px}
+
+.product-card{
+  background:#1a0535;
+  border:1px solid #3d1a6e;
+  border-radius:14px;
+  width:220px;
+  overflow:hidden;
+  cursor:pointer;
+  transition:box-shadow .3s, transform .3s;
+}
+.product-card:hover{
+  box-shadow:0 0 30px #a855f766, 0 0 60px #7c3aed44;
+  transform:translateY(-4px);
+}
+.product-banner{
+  background:#220a45;
+  height:140px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:24px;
+  font-weight:900;
+  color:#3d1a6e;
+  letter-spacing:4px;
+}
+.product-info{padding:14px 14px 8px}
+.product-name{font-weight:700;font-size:15px;margin-bottom:4px}
+.product-price{font-size:13px;color:#aaa}
+.free{color:#4ade80;font-weight:700}
+.product-dl{
+  width:calc(100% - 28px);
+  margin:10px 14px 14px;
+  padding:11px;
+  background:linear-gradient(135deg,#7c3aed,#a855f7);
+  border:none;
+  border-radius:8px;
+  color:#fff;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  transition:opacity .2s;
+}
+.product-dl:hover{opacity:.85}
+
+/* Cabinet */
+.cab-wrap{width:100%;max-width:750px}
+.page-title{font-size:24px;font-weight:700;text-align:center;margin-bottom:28px}
+.row{display:flex;align-items:center;margin-bottom:8px;border-radius:8px;overflow:hidden}
+.row-label{background:linear-gradient(135deg,#7c3aed,#a855f7);padding:13px 18px;min-width:210px;font-weight:600;font-size:14px}
+.row-value{background:#1a0535;flex:1;padding:13px 18px;font-size:14px;color:#ccc;border:1px solid #3d1a6e;border-left:none}
+.btns{display:flex;gap:12px;margin-top:20px}
+.btn-dl{flex:1;padding:13px;background:linear-gradient(135deg,#7c3aed,#a855f7);border:none;border-radius:8px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;text-align:center}
+.btn-dl:hover{opacity:.9}
+
+/* Modal */
+.overlay{display:none;position:fixed;inset:0;background:#00000099;z-index:100;align-items:center;justify-content:center}
+.overlay.active{display:flex}
+.modal{background:#110020;border:1px solid #3d1a6e;border-radius:16px;padding:32px;width:100%;max-width:400px;position:relative}
+.modal h2{text-align:center;margin-bottom:20px;font-size:20px;color:#c084fc}
+.tabs{display:flex;margin-bottom:18px;border-radius:8px;overflow:hidden;border:1px solid #3d1a6e}
+.tab{flex:1;padding:9px;text-align:center;cursor:pointer;background:#0a0010;color:#888;font-size:13px}
+.tab.active{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff}
+.form{display:none;flex-direction:column;gap:10px}
+.form.active{display:flex}
+input{padding:11px 14px;background:#0a0010;border:1px solid #3d1a6e;border-radius:8px;color:#fff;font-size:14px;outline:none}
+input:focus{border-color:#a855f7}
+.btn-submit{padding:12px;background:linear-gradient(135deg,#7c3aed,#a855f7);border:none;border-radius:8px;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.err{color:#f87171;font-size:12px;text-align:center;min-height:16px}
+.modal-close{position:absolute;top:10px;right:14px;background:none;border:none;color:#666;font-size:20px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">DirtDLC</div>
+  <div class="nav-links" id="nav-auth">
+    <button class="nav-btn outline" onclick="openModal('login')">Войти</button>
+    <button class="nav-btn filled" onclick="openModal('register')">Регистрация</button>
+  </div>
+  <div class="nav-user" id="nav-user">
+    <span class="nav-username" id="nav-uname"></span>
+    <button class="nav-btn outline" onclick="showCabinet()">Личный кабинет</button>
+    <button class="nav-logout" onclick="doLogout()">Выйти</button>
+  </div>
+</nav>
+
+<!-- Home -->
+<div class="page active" id="page-home">
+  <div class="hero-text">
+    <div class="hero-sub">Minecraft Fabric 1.21.4 — самый мощный бесплатный клиент</div>
+  </div>
+  <div class="products-title">Наши продукты</div>
+  <div class="product-card" onclick="handleDownload()">
+    <div class="product-banner">FOREVER</div>
+    <div class="product-info">
+      <div class="product-name">Клиент навсегда</div>
+      <div class="product-price">Цена: <span class="free">Бесплатно</span></div>
+    </div>
+    <button class="product-dl">↓ Скачать</button>
+  </div>
+</div>
+
+<!-- Cabinet -->
+<div class="page" id="page-cabinet">
+  <div class="cab-wrap">
+    <div class="page-title">Личный кабинет</div>
+    <div class="row"><div class="row-label">UID</div><div class="row-value" id="c-uid"></div></div>
+    <div class="row"><div class="row-label">Логин</div><div class="row-value" id="c-login"></div></div>
+    <div class="row"><div class="row-label">Дата регистрации</div><div class="row-value" id="c-created"></div></div>
+    <div class="row"><div class="row-label">Последний вход</div><div class="row-value" id="c-last"></div></div>
+    <div class="btns">
+      <a class="btn-dl" href="/download/DirtDLC.rar" download>Скачать</a>
+      <button class="btn-dl" style="background:transparent;border:1px solid #a855f7;color:#a855f7" onclick="openChangePass()">Изменить пароль</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeOverlay()">×</button>
+    <h2>DirtDLC</h2>
+    <div class="tabs">
+      <div class="tab active" id="tab-login" onclick="switchTab('login')">Вход</div>
+      <div class="tab" id="tab-reg" onclick="switchTab('register')">Регистрация</div>
+    </div>
+    <form class="form active" id="form-login" onsubmit="doLogin(event)">
+      <input id="l-login" placeholder="Логин" required>
+      <input id="l-pass" type="password" placeholder="Пароль" required>
+      <div class="err" id="err-login"></div>
+      <button class="btn-submit" type="submit">Войти</button>
+    </form>
+    <form class="form" id="form-reg" onsubmit="doRegister(event)">
+      <input id="r-login" placeholder="Логин (мин. 3 символа)" required>
+      <input id="r-pass" type="password" placeholder="Пароль (мин. 4 символа)" required>
+      <div class="err" id="err-reg"></div>
+      <button class="btn-submit" type="submit">Зарегистрироваться</button>
+    </form>
+  </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="overlay" id="overlay-cp" onclick="closeCP(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('overlay-cp').classList.remove('active')">×</button>
+    <h2>Изменить пароль</h2>
+    <form class="form active" id="form-cp" onsubmit="doChangePass(event)">
+      <input id="cp-current" type="password" placeholder="Текущий пароль" required>
+      <input id="cp-new" type="password" placeholder="Новый пароль (мин. 4 символа)" required>
+      <div class="err" id="err-cp"></div>
+      <button class="btn-submit" type="submit">Сохранить</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function openModal(t){document.getElementById('overlay').classList.add('active');switchTab(t)}
+function closeOverlay(){document.getElementById('overlay').classList.remove('active')}
+function closeModal(e){if(e.target===document.getElementById('overlay'))closeOverlay()}
+function switchTab(t){
+  document.getElementById('tab-login').classList.toggle('active',t==='login');
+  document.getElementById('tab-reg').classList.toggle('active',t==='register');
+  document.getElementById('form-login').classList.toggle('active',t==='login');
+  document.getElementById('form-reg').classList.toggle('active',t==='register');
+}
+function showCabinet(){
+  document.getElementById('page-home').classList.remove('active');
+  document.getElementById('page-cabinet').classList.add('active');
+}
+async function doLogin(e){
+  e.preventDefault();
+  const d=await(await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login:document.getElementById('l-login').value,password:document.getElementById('l-pass').value})})).json();
+  if(d.error){document.getElementById('err-login').textContent=d.error;return;}
+  closeOverlay();checkAuth();
+}
+async function doRegister(e){
+  e.preventDefault();
+  const d=await(await fetch('/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login:document.getElementById('r-login').value,password:document.getElementById('r-pass').value})})).json();
+  if(d.error){document.getElementById('err-reg').textContent=d.error;return;}
+  closeOverlay();checkAuth();
+}
+async function doLogout(){
+  await fetch('/logout',{method:'POST'});
+  document.getElementById('nav-user').classList.remove('active');
+  document.getElementById('nav-auth').style.display='';
+  document.getElementById('page-cabinet').classList.remove('active');
+  document.getElementById('page-home').classList.add('active');
+}
+function handleDownload(){
+  fetch('/me').then(r=>r.json()).then(d=>{
+    if(d.auth)window.location.href='/download/DirtDLC.rar';
+    else openModal('register');
+  });
+}
+async function checkAuth(){
+  const d=await(await fetch('/me')).json();
+  if(d.auth){
+    document.getElementById('nav-auth').style.display='none';
+    document.getElementById('nav-user').classList.add('active');
+    document.getElementById('nav-uname').textContent=d.login;
+    document.getElementById('c-uid').textContent=d.uid;
+    document.getElementById('c-login').textContent=d.login;
+    document.getElementById('c-created').textContent=d.created_at;
+    document.getElementById('c-last').textContent=d.last_login;
+  }
+}
+checkAuth();
+function openChangePass(){
+  document.getElementById('err-cp').textContent='';
+  document.getElementById('cp-current').value='';
+  document.getElementById('cp-new').value='';
+  document.getElementById('overlay-cp').classList.add('active');
+}
+function closeCP(e){if(e.target===document.getElementById('overlay-cp'))document.getElementById('overlay-cp').classList.remove('active');}
+async function doChangePass(e){
+  e.preventDefault();
+  const d=await(await fetch('/change-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current:document.getElementById('cp-current').value,newpass:document.getElementById('cp-new').value})})).json();
+  if(d.error){document.getElementById('err-cp').textContent=d.error;return;}
+  document.getElementById('overlay-cp').classList.remove('active');
+  alert('Пароль успешно изменён');
+}
+</script>
+</body>
+</html>
